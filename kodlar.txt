@@ -1,0 +1,93 @@
+
+
+SELECT        musteri_kodu, sut_lt
+FROM            alinan_sut
+WHERE        (sut_lt <
+                             (SELECT        AVG(sut_lt) AS Expr1
+                               FROM            alinan_sut AS alinan_sut_1))
+
+
+/////////////////////////////////////
+
+
+SELECT        SUM(sut_tutar) AS Expr1
+FROM            alinan_sut
+WHERE        (musteri_kodu = 100)
+
+//////////////////////////////
+
+SELECT        musteri_kodu, SUM(sut_tutar) AS Expr1
+FROM            alinan_sut
+GROUP BY musteri_kodu
+
+/////////////////////////////////
+
+SELECT        musteri_kodu, SUM(sut_tutar) AS Expr1
+FROM            alinan_sut
+GROUP BY musteri_kodu
+
+////////////////////////////////////
+
+SELECT        AVG(Expr1) AS Expr1
+FROM            (SELECT        musteri_kodu, SUM(sut_tutar) AS Expr1
+                          FROM            alinan_sut
+                          GROUP BY musteri_kodu) AS derivedtbl_1
+
+
+/////////////////////////////////////////////
+
+
+
+SELECT      alinan_sut.musteri_kodu  SUM(alian_sut.sut_tutar) AS Expr1, SUM(verilen_urun.urun_tutar) AS Expr2
+FROM            (SELECT        alinan_sut.musteri_kodu, verilen_urun.urun_tutar, alinan_sut.sut_tutar, alinan_sut.musteri_kodu AS Expr1
+                          FROM            alinan_sut INNER JOIN
+                                                    verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu) AS derivedtbl_1
+GROUP BY musteri_kodu
+order by alinan_sut.musteri_kodu desc
+
+/////////////////////////////////////
+create procedure bilgileri_getir
+(
+@musteri_kodu int
+)
+as
+begin 
+SELECT        alinan_sut.musteri_kodu, sum(verilen_urun.urun_tutar),sum( alinan_sut.sut_tutar), alinan_sut.musteri_kodu AS Expr1
+                          FROM            alinan_sut INNER JOIN
+                                                    verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+													where alinan_sut.musteri_kodu=@musteri_kodu
+
+end
+////////////////////////
+create procedure getir 
+(
+@tarih1 datetime,
+@tarih2 datetime
+)
+as
+begin 
+select sum(sut_tutar)
+from alinan_sut
+where  tarih between @tarih1 and @tarih2
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
